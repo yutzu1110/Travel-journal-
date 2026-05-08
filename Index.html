@@ -1,0 +1,1791 @@
+<!DOCTYPE html>
+
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<title>旅遊手帳</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Noto+Serif+TC:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; color-scheme: light; }
+html { scroll-behavior:smooth; color-scheme: light only; }
+
+body {
+background: #FAF6EF !important;
+color: #1C1C1E !important;
+font-family: ‘Noto Serif TC’, serif;
+font-weight: 300;
+min-height: 100vh;
+-webkit-text-fill-color: initial;
+}
+
+/* ── PAGE SYSTEM ── */
+.page { display:none; }
+.page.active { display:block; animation: pgIn .35s ease; }
+@keyframes pgIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+
+/* ══════════ INDEX ══════════ */
+#pg-index { background:#FAF6EF; }
+
+.index-hero {
+padding: 56px 40px 44px;
+background: #F3EDE2;
+border-bottom: 1px solid rgba(28,28,30,0.1);
+position: relative;
+overflow: hidden;
+}
+.index-hero::after {
+content: ‘TRAVEL’;
+position: absolute;
+font-family: ‘Playfair Display’, serif;
+font-size: 28vw; font-weight: 600;
+color: rgba(28,28,30,0.04);
+right: -2vw; bottom: -4vw;
+pointer-events: none; line-height: 1;
+letter-spacing: -0.04em;
+}
+.index-eyebrow {
+font-size: 10px; letter-spacing: .45em;
+text-transform: uppercase; color: #C8A96E; margin-bottom: 14px;
+}
+.index-title {
+font-family: ‘Playfair Display’, serif;
+font-size: clamp(44px,7vw,80px);
+font-weight: 400; line-height: .95;
+letter-spacing: -0.02em; color: #1C1C1E;
+margin-bottom: 10px;
+}
+.index-title em { font-style: italic; color: #C8A96E; }
+.index-sub {
+font-family: ‘Cormorant Garamond’, serif;
+font-style: italic; font-size: 17px;
+color: rgba(28,28,30,0.55); line-height: 1.6;
+}
+
+/* Trip cards */
+.trip-list { padding: 28px 20px 60px; display: flex; flex-direction: column; gap: 12px; }
+
+.trip-card {
+background: white;
+border-radius: 16px;
+padding: 20px 22px;
+cursor: pointer;
+display: flex; align-items: center; gap: 16px;
+box-shadow: 0 1px 8px rgba(28,28,30,0.06);
+border: 1px solid rgba(28,28,30,0.06);
+transition: transform .2s, box-shadow .2s;
+-webkit-tap-highlight-color: transparent;
+}
+.trip-card:active { transform: scale(0.98); }
+
+.trip-card-color {
+width: 44px; height: 44px; border-radius: 12px;
+flex-shrink: 0; display: flex; align-items: center;
+justify-content: center; font-size: 22px;
+}
+
+.trip-card-body { flex: 1; min-width: 0; }
+.trip-card-country {
+font-size: 10px; letter-spacing: .3em;
+text-transform: uppercase; margin-bottom: 3px;
+}
+.trip-card-name {
+font-family: ‘Playfair Display’, serif;
+font-size: 17px; font-weight: 400; color: #1C1C1E;
+white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.trip-card-dates { font-size: 11px; color: rgba(28,28,30,0.45); margin-top: 2px; }
+
+.trip-card-arrow { font-size: 16px; color: rgba(28,28,30,0.25); flex-shrink: 0; }
+
+/* ══════════ TRIP PAGE ══════════ */
+.trip-page { background: #FAF6EF; min-height: 100vh; }
+
+/* Hero */
+.trip-hero {
+height: 280px; position: relative;
+display: flex; flex-direction: column;
+justify-content: flex-end; padding: 28px 24px;
+overflow: hidden;
+}
+.trip-hero-bg {
+position: absolute; inset: 0;
+background-size: cover; background-position: center;
+}
+.trip-hero-overlay {
+position: absolute; inset: 0;
+background: linear-gradient(to top, rgba(0,0,0,0.65) 0%, rgba(0,0,0,0.1) 60%, transparent 100%);
+}
+.trip-hero-back {
+position: absolute; top: 16px; left: 16px;
+background: rgba(255,255,255,0.18); backdrop-filter: blur(8px);
+border: none; border-radius: 20px; padding: 7px 14px;
+font-size: 13px; color: white; cursor: pointer;
+font-family: ‘Noto Serif TC’, serif; display: flex; align-items: center; gap: 6px;
+-webkit-text-fill-color: white;
+}
+.trip-hero-content { position: relative; z-index: 1; }
+.trip-hero-eyebrow {
+font-size: 10px; letter-spacing: .4em;
+text-transform: uppercase; color: rgba(255,255,255,0.7);
+margin-bottom: 6px;
+}
+.trip-hero-title {
+font-family: ‘Playfair Display’, serif;
+font-size: 38px; font-weight: 400;
+color: white; line-height: 1; margin-bottom: 4px;
+-webkit-text-fill-color: white;
+}
+.trip-hero-title em { font-style: italic; }
+.trip-hero-dates { font-size: 12px; color: rgba(255,255,255,0.65); letter-spacing: .1em; }
+
+/* Tabs */
+.trip-tabs {
+display: flex; background: white;
+border-bottom: 1px solid rgba(28,28,30,0.08);
+position: sticky; top: 0; z-index: 10;
+box-shadow: 0 1px 6px rgba(28,28,30,0.06);
+}
+.tab-btn {
+flex: 1; padding: 14px 8px;
+font-size: 12px; font-family: ‘Noto Serif TC’, serif;
+color: rgba(28,28,30,0.45); background: none; border: none;
+cursor: pointer; border-bottom: 2px solid transparent;
+transition: all .2s; letter-spacing: .04em;
+-webkit-tap-highlight-color: transparent;
+}
+.tab-btn.active { color: #1C1C1E; font-weight: 600; }
+
+/* Tab panels */
+.tab-panel { display: none; padding: 20px 16px 60px; }
+.tab-panel.active { display: block; }
+
+/* ── DAY CARDS ── */
+.day-cards { display: flex; flex-direction: column; gap: 10px; }
+
+.day-card {
+background: white; border-radius: 16px;
+box-shadow: 0 1px 6px rgba(28,28,30,0.07);
+border: 1px solid rgba(28,28,30,0.06);
+overflow: hidden;
+}
+
+.day-card-header {
+display: flex; align-items: center; gap: 14px;
+padding: 16px 18px; cursor: pointer;
+-webkit-tap-highlight-color: transparent;
+}
+
+.day-num-badge {
+width: 46px; height: 46px; border-radius: 12px;
+display: flex; flex-direction: column;
+align-items: center; justify-content: center;
+flex-shrink: 0; color: white;
+-webkit-text-fill-color: white;
+}
+.day-num-badge .num {
+font-family: ‘Playfair Display’, serif;
+font-size: 18px; font-weight: 600; line-height: 1;
+}
+.day-num-badge .day-label {
+font-size: 8px; letter-spacing: .1em;
+text-transform: uppercase; opacity: .8; margin-top: 1px;
+}
+
+.day-card-info { flex: 1; min-width: 0; }
+.day-card-date { font-size: 11px; color: rgba(28,28,30,0.45); margin-bottom: 3px; }
+.day-card-title {
+font-family: ‘Playfair Display’, serif;
+font-size: 15px; color: #1C1C1E; line-height: 1.3;
+}
+.day-card-loc {
+display: inline-flex; align-items: center; gap: 4px;
+font-size: 11px; color: rgba(28,28,30,0.5);
+background: rgba(28,28,30,0.05); border-radius: 20px;
+padding: 3px 10px; margin-top: 5px;
+}
+
+.day-card-chevron {
+font-size: 12px; color: rgba(28,28,30,0.25);
+transition: transform .3s; flex-shrink: 0;
+}
+.day-card.open .day-card-chevron { transform: rotate(180deg); }
+
+/* Timeline inside card */
+.day-timeline {
+display: none; padding: 4px 18px 18px;
+border-top: 1px solid rgba(28,28,30,0.06);
+}
+.day-card.open .day-timeline { display: block; }
+
+.tl-item {
+display: flex; gap: 0; position: relative;
+}
+.tl-time-col {
+width: 52px; flex-shrink: 0; text-align: right;
+padding-right: 12px; padding-top: 14px;
+}
+.tl-time { font-size: 11px; color: rgba(28,28,30,0.4); letter-spacing: .03em; }
+.tl-spine {
+width: 16px; flex-shrink: 0;
+display: flex; flex-direction: column; align-items: center;
+}
+.tl-dot {
+width: 7px; height: 7px; border-radius: 50%;
+flex-shrink: 0; margin-top: 17px; position: relative; z-index: 1;
+}
+.tl-line { flex: 1; width: 1px; min-height: 16px; background: rgba(28,28,30,0.1); }
+.tl-body { flex: 1; padding: 12px 0 8px 12px; }
+.tl-place { font-size: 13px; color: #1C1C1E; line-height: 1.4; margin-bottom: 2px; }
+.tl-place strong { font-weight: 600; }
+.tl-note { font-size: 11px; color: rgba(28,28,30,0.5); line-height: 1.5; margin-top: 2px; }
+.tl-sub { list-style: none; margin-top: 4px; }
+.tl-sub li {
+font-size: 11px; color: rgba(28,28,30,0.55);
+padding: 2px 0 2px 12px; position: relative; line-height: 1.5;
+}
+.tl-sub li::before { content: ‘—’; position: absolute; left: 0; opacity: .4; font-size: 10px; }
+
+.badge {
+display: inline-block; font-size: 10px;
+padding: 1px 7px; border-radius: 3px; margin-left: 5px;
+}
+.badge-price { background: rgba(200,169,110,.15); color: #A07830; }
+.badge-book { background: rgba(28,28,30,0.07); color: rgba(28,28,30,0.5); }
+
+.outfit-tag {
+display: inline-flex; align-items: center; gap: 4px;
+font-size: 10px; color: rgba(28,28,30,0.45);
+background: rgba(28,28,30,0.04); border-radius: 20px;
+padding: 4px 10px; margin: 6px 0 2px;
+}
+
+.note-box {
+border-left: 3px solid #E8DCC8;
+padding: 8px 12px; margin: 8px 0;
+font-size: 11px; color: rgba(28,28,30,0.55);
+line-height: 1.6; font-style: italic;
+background: rgba(232,220,200,.15); border-radius: 0 6px 6px 0;
+}
+
+/* ── INFO TABS ── */
+.info-section { margin-bottom: 20px; }
+.info-title {
+font-family: ‘Playfair Display’, serif;
+font-size: 18px; color: #1C1C1E; margin-bottom: 14px;
+}
+.info-card {
+background: white; border-radius: 14px;
+padding: 16px 18px; margin-bottom: 10px;
+box-shadow: 0 1px 6px rgba(28,28,30,0.06);
+border: 1px solid rgba(28,28,30,0.06);
+}
+.info-card-label { font-size: 10px; letter-spacing: .3em; text-transform: uppercase; color: rgba(28,28,30,0.4); margin-bottom: 6px; }
+.info-card-value { font-size: 14px; color: #1C1C1E; line-height: 1.6; }
+.info-card-value strong { font-weight: 600; }
+
+.cost-row {
+display: flex; justify-content: space-between; align-items: center;
+padding: 10px 0; border-bottom: 1px solid rgba(28,28,30,0.06);
+font-size: 13px;
+}
+.cost-row:last-child { border-bottom: none; }
+.cost-label { color: rgba(28,28,30,0.65); }
+.cost-val { font-weight: 600; color: #1C1C1E; }
+.cost-total {
+background: rgba(200,169,110,0.1);
+border-radius: 10px; padding: 12px 16px; margin-top: 10px;
+display: flex; justify-content: space-between;
+font-size: 14px; font-weight: 600;
+}
+.cost-total-label { color: rgba(28,28,30,0.6); }
+.cost-total-val { color: #A07830; }
+
+</style>
+</head>
+<body>
+
+<!-- ══════════ INDEX ══════════ -->
+
+<div class="page active" id="pg-index">
+  <div class="index-hero">
+    <p class="index-eyebrow">2024 – 2026 · Europe</p>
+    <h1 class="index-title">旅遊<br><em>手帳</em></h1>
+    <p class="index-sub">十一段旅程，從蔚藍海岸到熱帶島嶼。</p>
+  </div>
+  <div class="trip-list">
+
+```
+<div class="trip-card" onclick="openTrip('france')">
+  <div class="trip-card-color" style="background:linear-gradient(135deg,#5B8FB9,#3A6B8A)">🇫🇷</div>
+  <div class="trip-card-body">
+    <div class="trip-card-country" style="color:#3A6B8A">France · Côte d'Azur</div>
+    <div class="trip-card-name">南法蔚藍海岸</div>
+    <div class="trip-card-dates">9/18 – 9/23 · 5 天 · 尼斯 芒通 摩納哥</div>
+  </div>
+  <div class="trip-card-arrow">›</div>
+</div>
+
+<div class="trip-card" onclick="openTrip('czech')">
+  <div class="trip-card-color" style="background:linear-gradient(135deg,#9B6E4A,#7A4E2A)">🇨🇿</div>
+  <div class="trip-card-body">
+    <div class="trip-card-country" style="color:#7A4E2A">Central Europe</div>
+    <div class="trip-card-name">東歐三國</div>
+    <div class="trip-card-dates">10/24 – 11/2 · 10 天 · 布拉格 維也納 布達佩斯</div>
+  </div>
+  <div class="trip-card-arrow">›</div>
+</div>
+
+<div class="trip-card" onclick="openTrip('iceland')">
+  <div class="trip-card-color" style="background:linear-gradient(135deg,#3A8A7A,#1A6A5A)">🇮🇸</div>
+  <div class="trip-card-body">
+    <div class="trip-card-country" style="color:#1A6A5A">Iceland</div>
+    <div class="trip-card-name">冰島環島公路</div>
+    <div class="trip-card-dates">1/19 – 1/24 · 6 天 · 黑沙灘 冰河湖 極光</div>
+  </div>
+  <div class="trip-card-arrow">›</div>
+</div>
+
+<div class="trip-card" onclick="openTrip('nordic')">
+  <div class="trip-card-color" style="background:linear-gradient(135deg,#4A6A9A,#2A4A7A)">🇩🇰</div>
+  <div class="trip-card-body">
+    <div class="trip-card-country" style="color:#2A4A7A">Scandinavia</div>
+    <div class="trip-card-name">北歐聖誕</div>
+    <div class="trip-card-dates">12/19 – 12/29 · 11 天 · 哥本哈根 斯德哥爾摩 羅瓦涅米</div>
+  </div>
+  <div class="trip-card-arrow">›</div>
+</div>
+
+<div class="trip-card" onclick="openTrip('benelux')">
+  <div class="trip-card-color" style="background:linear-gradient(135deg,#7A5AAE,#5A3A8E)">🇳🇱</div>
+  <div class="trip-card-body">
+    <div class="trip-card-country" style="color:#5A3A8E">Benelux</div>
+    <div class="trip-card-name">荷比盧</div>
+    <div class="trip-card-dates">1/25 – 2/3 · 10 天 · 阿姆斯特丹 布魯塞爾 盧森堡</div>
+  </div>
+  <div class="trip-card-arrow">›</div>
+</div>
+
+<div class="trip-card" onclick="openTrip('germany')">
+  <div class="trip-card-color" style="background:linear-gradient(135deg,#AA4040,#8A2020)">🇩🇪</div>
+  <div class="trip-card-body">
+    <div class="trip-card-country" style="color:#8A2020">Germany</div>
+    <div class="trip-card-name">德國</div>
+    <div class="trip-card-dates">12/13 – 12/15 · 3 天 · 慕尼黑 新天鵝堡 紐倫堡</div>
+  </div>
+  <div class="trip-card-arrow">›</div>
+</div>
+
+<div class="trip-card" onclick="openTrip('croatia')">
+  <div class="trip-card-color" style="background:linear-gradient(135deg,#2A7AAA,#0A5A8A)">🇭🇷</div>
+  <div class="trip-card-body">
+    <div class="trip-card-country" style="color:#0A5A8A">Croatia</div>
+    <div class="trip-card-name">克羅埃西亞</div>
+    <div class="trip-card-dates">10/11 – 10/13 · 3 天 · 杜布羅夫尼克</div>
+  </div>
+  <div class="trip-card-arrow">›</div>
+</div>
+
+<div class="trip-card" onclick="openTrip('indonesia')">
+  <div class="trip-card-color" style="background:linear-gradient(135deg,#2A8A4A,#0A6A2A)">🇮🇩</div>
+  <div class="trip-card-body">
+    <div class="trip-card-country" style="color:#0A6A2A">Indonesia</div>
+    <div class="trip-card-name">雅加達＋萬隆</div>
+    <div class="trip-card-dates">6/21 – 6/27 · 7 天 · 牛奶湖 火山 城市探索</div>
+  </div>
+  <div class="trip-card-arrow">›</div>
+</div>
+
+<div class="trip-card" onclick="openTrip('phuquoc')">
+  <div class="trip-card-color" style="background:linear-gradient(135deg,#C8823A,#A86020)">🇻🇳</div>
+  <div class="trip-card-body">
+    <div class="trip-card-country" style="color:#A86020">Vietnam</div>
+    <div class="trip-card-name">富國島</div>
+    <div class="trip-card-dates">1/11 – 1/15 · 5 天 · 樂園 動物園 沙灘酒吧</div>
+  </div>
+  <div class="trip-card-arrow">›</div>
+</div>
+
+<div class="trip-card" onclick="openTrip('malaysia')">
+  <div class="trip-card-color" style="background:linear-gradient(135deg,#AA6A2A,#8A4A0A)">🇲🇾</div>
+  <div class="trip-card-body">
+    <div class="trip-card-country" style="color:#8A4A0A">Malaysia</div>
+    <div class="trip-card-name">吉隆坡＋檳城＋新加坡</div>
+    <div class="trip-card-dates">1/15 – 1/23 · 9 天 · 雙子星 升旗山 環球影城</div>
+  </div>
+  <div class="trip-card-arrow">›</div>
+</div>
+```
+
+  </div>
+</div>
+<div class="page" id="pg-france">
+  <div class="trip-hero">
+    <div class="trip-hero-bg" style="background:linear-gradient(160deg,#1a3a5c 0%,#2d6a8a 35%,#c4724a 70%,#e8a060 100%)"></div>
+    <div class="trip-hero-overlay"></div>
+    <button class="trip-hero-back" onclick="goHome()">← 所有行程</button>
+    <div class="trip-hero-content">
+      <p class="trip-hero-eyebrow">Côte d'Azur · France</p>
+      <h2 class="trip-hero-title">南法 <em>蔚藍海岸</em></h2>
+      <p class="trip-hero-dates">9 / 18 — 9 / 23 · 2025</p>
+    </div>
+  </div>
+  <div class="trip-tabs">
+    <button class="tab-btn active" style="border-color:#3A6B8A" onclick="switchTab(this,'france','itinerary')">🗓 行程</button>
+    <button class="tab-btn" onclick="switchTab(this,'france','tips')">💡 備忘</button>
+  </div>
+
+  <div class="tab-panel active" id="france-itinerary">
+    <div class="day-cards">
+
+```
+  <!-- Day 1 -->
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#5B8FB9,#3A6B8A)">
+        <span class="num">1</span><span class="day-label">DAY</span>
+      </div>
+      <div class="day-card-info">
+        <div class="day-card-date">9/19（四）</div>
+        <div class="day-card-title">尼斯 City Walk</div>
+        <span class="day-card-loc">📍 尼斯 Nice</span>
+      </div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="outfit-tag">👗 大黃長裙</div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">10:30</span></div><div class="tl-spine"><div class="tl-dot" style="background:#5B8FB9"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">飯店放行李</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">12:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#5B8FB9"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">La Voglia 午餐</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">14:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#5B8FB9"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">老城區漫步</p><ul class="tl-sub"><li>聖雷佩斯大教堂</li><li>賽雷亞花果市集</li></ul></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">16:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#5B8FB9"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">馬賽納廣場・太陽噴泉 → 城堡山公園</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">18:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#5B8FB9"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">英國人大道</p><ul class="tl-sub"><li>藍椅子・海灘・I Love Nice</li></ul></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">19:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>⭐ Le Galet 海邊晚餐</strong></p></div></div>
+    </div>
+  </div>
+
+  <!-- Day 2 -->
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#5B8FB9,#3A6B8A)">
+        <span class="num">2</span><span class="day-label">DAY</span>
+      </div>
+      <div class="day-card-info">
+        <div class="day-card-date">9/20（五）</div>
+        <div class="day-card-title">芒通 + 摩納哥</div>
+        <span class="day-card-loc">📍 芒通 → 摩納哥</span>
+      </div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="outfit-tag">👗 個性白色短裙</div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">9:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#5B8FB9"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">尼斯 → 芒通（40 分鐘）</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">10:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#5B8FB9"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">Eunoia Coffee 早午餐</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">11:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#5B8FB9"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">沿海岸漫步</p><ul class="tl-sub"><li>果凍海・彩虹房子・黃色樓梯・教堂老城</li></ul></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">13:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#5B8FB9"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">老城巷弄</p><ul class="tl-sub"><li>薰衣草冰淇淋・檸檬塔・Tutti Frutti</li></ul></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">15:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#8B6A9A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">→ 摩納哥（30 分鐘）</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">15:30</span></div><div class="tl-spine"><div class="tl-dot" style="background:#8B6A9A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">換護照・賭場・賽車道</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">17:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#8B6A9A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">達康名市場覓食</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">19:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>⭐ 王子宮殿夜景</strong> → 20:00 回尼斯</p></div></div>
+    </div>
+  </div>
+
+  <!-- Day 3 -->
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#7A9E7E,#4A7A50)">
+        <span class="num">3</span><span class="day-label">DAY</span>
+      </div>
+      <div class="day-card-info">
+        <div class="day-card-date">9/21（六）</div>
+        <div class="day-card-title">凡爾登峽谷一日遊</div>
+        <span class="day-card-loc">📍 Gorges du Verdon</span>
+      </div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="outfit-tag">👗 白色長裙</div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">8:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#4A7A50"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">出發</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">上午</span></div><div class="tl-spine"><div class="tl-dot" style="background:#4A7A50"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>凡爾登峽谷</strong><p class="tl-note">歐洲最大峽谷，翡翠綠河水</p></p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">中午</span></div><div class="tl-spine"><div class="tl-dot" style="background:#4A7A50"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">穆斯捷聖瑪麗小鎮<p class="tl-note">峽谷邊中世紀小村・星星傳說</p></p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">下午</span></div><div class="tl-spine"><div class="tl-dot" style="background:#5B8FB9"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>聖十字湖</strong><p class="tl-note">亮藍色湖水・可租船遊湖</p></p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">傍晚</span></div><div class="tl-spine"><div class="tl-dot" style="background:#8B6A9A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">瓦朗索爾薰衣草田</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">18:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#5B8FB9"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">回尼斯</p></div></div>
+    </div>
+  </div>
+
+  <!-- Day 4 -->
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#C8A96E,#A07830)">
+        <span class="num">4</span><span class="day-label">DAY</span>
+      </div>
+      <div class="day-card-info">
+        <div class="day-card-date">9/22（日）</div>
+        <div class="day-card-title">埃茲 + 尼斯夜生活</div>
+        <span class="day-card-loc">📍 埃茲 → 尼斯</span>
+      </div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="outfit-tag">👗 黃色碎花短裙</div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">9:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#A07830"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">埃茲小鎮 Èze Village</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">10:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#A07830"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">Jardin Exotique 熱帶植物園<p class="tl-note">懸崖上仙人掌公園，海景無敵</p></p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">12:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>⭐ Château Eza 懸崖午餐</strong><p class="tl-note">地中海料理・建議提早訂位</p></p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">14:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#A07830"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">Fragonard 香水工廠</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">17:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">Bakery by Michel Fiori 可頌</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">19:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">Gusti Restaurant 海鮮意麵</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">23:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#8B6A9A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">Sunset Bar・Nightclub<p class="tl-note">路上大家都在跳舞！</p></p></div></div>
+    </div>
+  </div>
+
+  <!-- Day 5 -->
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#5B8FB9,#3A6B8A)">
+        <span class="num">5</span><span class="day-label">DAY</span>
+      </div>
+      <div class="day-card-info">
+        <div class="day-card-date">9/23（一）</div>
+        <div class="day-card-title">尼斯・最後一天</div>
+        <span class="day-card-loc">📍 尼斯 Nice</span>
+      </div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">12:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#5B8FB9"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">Garden Cafe Nice 早午餐</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">14:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#5B8FB9"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">城堡山公園</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">16:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#5B8FB9"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">買甜點・沙灘野餐</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">19:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">前往機場・20:25 起飛</p></div></div>
+      <div class="note-box">⭐ 下次一定要去：Le Plongeoir — 海邊岩石上的地中海料理</div>
+    </div>
+  </div>
+
+</div>
+```
+
+  </div>
+
+  <div class="tab-panel" id="france-tips">
+    <div class="info-card">
+      <div class="info-card-label">基地</div>
+      <div class="info-card-value">尼斯 Nice — 全程住這裡，每天出發回來</div>
+    </div>
+    <div class="info-card">
+      <div class="info-card-label">必訂位</div>
+      <div class="info-card-value">Château Eza（懸崖午餐）· Le Galet（海邊晚餐）</div>
+    </div>
+    <div class="info-card">
+      <div class="info-card-label">下次一定去</div>
+      <div class="info-card-value"><strong>Le Plongeoir</strong> — 海邊岩石上的地中海料理，是尼斯最有場景感的一餐</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ CZECH ══════════ -->
+
+<div class="page" id="pg-czech">
+  <div class="trip-hero">
+    <div class="trip-hero-bg" style="background:linear-gradient(160deg,#2a1a0a 0%,#6B3A1A 40%,#9B6E4A 75%,#C8A060 100%)"></div>
+    <div class="trip-hero-overlay"></div>
+    <button class="trip-hero-back" onclick="goHome()">← 所有行程</button>
+    <div class="trip-hero-content">
+      <p class="trip-hero-eyebrow">Czech · Austria · Hungary</p>
+      <h2 class="trip-hero-title">東歐 <em>三國</em></h2>
+      <p class="trip-hero-dates">10 / 24 — 11 / 2 · 2025</p>
+    </div>
+  </div>
+  <div class="trip-tabs">
+    <button class="tab-btn active" style="border-color:#7A4E2A" onclick="switchTab(this,'czech','itinerary')">🗓 行程</button>
+    <button class="tab-btn" onclick="switchTab(this,'czech','budget')">💰 費用</button>
+  </div>
+
+  <div class="tab-panel active" id="czech-itinerary">
+    <div class="day-cards">
+
+```
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#9B6E4A,#7A4E2A)">
+        <span class="num">1</span><span class="day-label">DAY</span>
+      </div>
+      <div class="day-card-info">
+        <div class="day-card-date">10/25（六）🇨🇿</div>
+        <div class="day-card-title">布拉格・老城 天文鐘 塔橋日落</div>
+        <span class="day-card-loc">📍 布拉格 Prague</span>
+      </div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="outfit-tag">👔 羊毛外套＋牛仔褲＋毛毛拖鞋</div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">10:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#9B6E4A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">國家博物館 <span class="badge badge-price">40 CZK</span>・國家歌劇院</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">14:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#9B6E4A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">老城區漫步</p><ul class="tl-sub"><li>火藥塔・Kolacherie 甜點・泰恩教堂・老城廣場・天文鐘</li></ul></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">15:30</span></div><div class="tl-spine"><div class="tl-dot" style="background:#9B6E4A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">哈維爾市集 → Café Louvre 傳統甜品</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">17:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>⭐ 老城塔橋看日落</strong></p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">18:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#9B6E4A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">Klementinum 圖書館・Little Chimney 煙囪捲</p></div></div>
+      <div class="note-box">有時間：卡夫卡雕像・倒掛的人・Dancing House</div>
+    </div>
+  </div>
+
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#9B6E4A,#7A4E2A)">
+        <span class="num">2</span><span class="day-label">DAY</span>
+      </div>
+      <div class="day-card-info">
+        <div class="day-card-date">10/26（日）🇨🇿</div>
+        <div class="day-card-title">布拉格城堡・Lennon Wall・瞭望塔</div>
+        <span class="day-card-loc">📍 布拉格 Prague</span>
+      </div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="outfit-tag">👔 長毛衣＋長外套＋短靴</div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">11:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#9B6E4A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">Venue 早午餐</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">13:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#9B6E4A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">Golden Lane 黃金巷 → <strong>布拉格城堡</strong> <span class="badge badge-price">300 CZK</span> <span class="badge badge-book">📖 訂</span></p><ul class="tl-sub"><li>St. Vitus Cathedral・St. Nicholas Church</li></ul></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">16:30</span></div><div class="tl-spine"><div class="tl-dot" style="background:#9B6E4A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">Lennon Wall 藍儂牆</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">17:30</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>⭐ Petrin Tower 瞭望塔日落</strong> <span class="badge badge-price">150 CZK</span></p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">19:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#9B6E4A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">豬肘晚餐 Smíchovský sklípek <span class="badge badge-book">📖 訂</span></p></div></div>
+    </div>
+  </div>
+
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#6B7FA0,#4A5E80)">
+        <span class="num">3</span><span class="day-label">DAY</span>
+      </div>
+      <div class="day-card-info">
+        <div class="day-card-date">10/27（一）🇦🇹</div>
+        <div class="day-card-title">維也納・霍夫堡・金色大廳</div>
+        <span class="day-card-loc">📍 維也納 Vienna</span>
+      </div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="outfit-tag">👔 毛毛外套＋黑色平口</div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">14:10</span></div><div class="tl-spine"><div class="tl-dot" style="background:#4A5E80"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">抵達・飯店放行李</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">16:30</span></div><div class="tl-spine"><div class="tl-dot" style="background:#4A5E80"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">中央咖啡館 Café Central</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">17:30</span></div><div class="tl-spine"><div class="tl-dot" style="background:#4A5E80"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">茜茜博物館（可不看）<span class="badge badge-price">€18</span>・霍夫堡・莫札特紀念碑</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">18:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#4A5E80"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">卡爾大教堂 <span class="badge badge-price">€9.5</span></p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">19:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#4A5E80"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">Chen's Ramen 晚餐</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">20:15</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>⭐ 金色大廳 Musikverein</strong> <span class="badge badge-price">€8</span> <span class="badge badge-book">📖 訂</span></p></div></div>
+    </div>
+  </div>
+
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#5A9A8A,#2A7A6A)">
+        <span class="num">4</span><span class="day-label">DAY</span>
+      </div>
+      <div class="day-card-info">
+        <div class="day-card-date">10/28（二）🇦🇹</div>
+        <div class="day-card-title">⭐ 哈爾施塔特一日遊</div>
+        <span class="day-card-loc">📍 Hallstatt</span>
+      </div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="outfit-tag">👔 羊毛外套＋牛仔褲</div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">7:15</span></div><div class="tl-spine"><div class="tl-dot" style="background:#2A7A6A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">出發 → 哈爾施塔特（全天到 20:30）</p><ul class="tl-sub"><li>世界文化遺產鹽礦小鎮</li><li>湖面倒影 — 8 點前到才沒人</li><li>骷髏教堂 Beinhaus・市集廣場</li></ul></div></div>
+      <div class="note-box">建議 8 點前到，湖面倒影清晰，遊客少。</div>
+    </div>
+  </div>
+
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#6B7FA0,#4A5E80)">
+        <span class="num">5</span><span class="day-label">DAY</span>
+      </div>
+      <div class="day-card-info">
+        <div class="day-card-date">10/29（三）🇦🇹</div>
+        <div class="day-card-title">美泉宮・西西・炸豬排</div>
+        <span class="day-card-loc">📍 維也納 Vienna</span>
+      </div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="outfit-tag">👔 長外套＋高領＋短褲＋靴</div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">9:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#4A5E80"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">美泉宮 Schönbrunn <span class="badge badge-price">€25–40</span></p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">12:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#4A5E80"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">中央咖啡館</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">14:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#4A5E80"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">西西公主博物館 <span class="badge badge-price">€19</span>・佛洛依德故居 <span class="badge badge-price">€9.5</span></p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">18:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#4A5E80"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">聖史蒂芬大教堂</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">19:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>⭐ Figlmüller 炸豬排</strong> <span class="badge badge-book">📖 訂</span></p></div></div>
+    </div>
+  </div>
+
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#3A8A5A,#1A6A3A)">
+        <span class="num">6</span><span class="day-label">DAY</span>
+      </div>
+      <div class="day-card-info">
+        <div class="day-card-date">10/30（四）🇭🇺</div>
+        <div class="day-card-title">布達佩斯・鍊子橋・遊船</div>
+        <span class="day-card-loc">📍 布達佩斯 Budapest</span>
+      </div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="outfit-tag">👔 短板毛毛＋裙＋靴子</div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">11:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#1A6A3A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">紐約咖啡廳（世界最美）<span class="badge badge-book">📖 訂</span></p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">13:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#1A6A3A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">聖伊什特萬聖殿 <span class="badge badge-price">2300 HUF</span>・自由廣場・國會大廈 <span class="badge badge-price">12000 HUF</span></p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">16:30</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>⭐ 鍊子橋傍晚</strong></p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">18:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>⭐ 多瑙河夜遊船</strong> <span class="badge badge-price">10000 HUF</span> <span class="badge badge-book">📖 訂</span></p></div></div>
+    </div>
+  </div>
+
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#3A8A5A,#1A6A3A)">
+        <span class="num">7</span><span class="day-label">DAY</span>
+      </div>
+      <div class="day-card-info">
+        <div class="day-card-date">10/31（五）🇭🇺</div>
+        <div class="day-card-title">漁人堡日出・溫泉</div>
+        <span class="day-card-loc">📍 布達佩斯 Budapest</span>
+      </div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">6:30</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>⭐ 漁人堡日出</strong><p class="tl-note">9 點前免費</p></p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">8:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#1A6A3A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">馬加什教堂 → 布達城堡 → 自由橋</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">11:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#1A6A3A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">中央市場・Ervin Szabó 圖書館 <span class="badge badge-price">2000 HUF</span></p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">14:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>⭐ Széchenyi 溫泉</strong> <span class="badge badge-price">5500 HUF</span> <span class="badge badge-book">📖 訂</span></p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">晚</span></div><div class="tl-spine"><div class="tl-dot" style="background:#1A6A3A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">匈牙利國立歌劇院 <span class="badge badge-book">📖 查節目</span></p></div></div>
+    </div>
+  </div>
+
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#3A8A5A,#1A6A3A)">
+        <span class="num">8</span><span class="day-label">DAY</span>
+      </div>
+      <div class="day-card-info">
+        <div class="day-card-date">11/1（六）🇭🇺</div>
+        <div class="day-card-title">鵝肝・最後一天</div>
+        <span class="day-card-loc">📍 布達佩斯 Budapest</span>
+      </div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">午餐</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>⭐ Comme Chez Soi — 蘋果鵝肝</strong><p class="tl-note">布達佩斯必吃・提早訂位</p></p></div></div>
+    </div>
+  </div>
+
+</div>
+```
+
+  </div>
+
+  <div class="tab-panel" id="czech-budget">
+    <div class="info-card">
+      <div class="info-card-label">住宿費用</div>
+      <div class="info-card-value">
+        <div class="cost-row"><span class="cost-label">布拉格住宿</span><span class="cost-val">€213</span></div>
+        <div class="cost-row"><span class="cost-label">維也納住宿</span><span class="cost-val">€178</span></div>
+        <div class="cost-row"><span class="cost-label">布達佩斯住宿</span><span class="cost-val">€150</span></div>
+      </div>
+    </div>
+    <div class="info-card">
+      <div class="info-card-label">交通費用</div>
+      <div class="info-card-value">
+        <div class="cost-row"><span class="cost-label">去程 波爾多→巴黎→布拉格</span><span class="cost-val">€205</span></div>
+        <div class="cost-row"><span class="cost-label">布拉格→維也納</span><span class="cost-val">€65</span></div>
+        <div class="cost-row"><span class="cost-label">維也納→布達佩斯</span><span class="cost-val">€25</span></div>
+        <div class="cost-row"><span class="cost-label">回程 布達佩斯→波爾多</span><span class="cost-val">€312</span></div>
+      </div>
+    </div>
+    <div class="cost-total"><span class="cost-total-label">住宿＋交通合計</span><span class="cost-total-val">≈ €1,148</span></div>
+  </div>
+</div>
+
+<!-- ══════════ ICELAND ══════════ -->
+
+<div class="page" id="pg-iceland">
+  <div class="trip-hero">
+    <div class="trip-hero-bg" style="background:linear-gradient(160deg,#0a1a2a 0%,#1a4a3a 40%,#2a7a6a 75%,#4a9a8a 100%)"></div>
+    <div class="trip-hero-overlay"></div>
+    <button class="trip-hero-back" onclick="goHome()">← 所有行程</button>
+    <div class="trip-hero-content">
+      <p class="trip-hero-eyebrow">Iceland · Ring Road</p>
+      <h2 class="trip-hero-title">冰島 <em>環島</em></h2>
+      <p class="trip-hero-dates">1 / 19 — 1 / 24 · 2026</p>
+    </div>
+  </div>
+  <div class="trip-tabs">
+    <button class="tab-btn active" style="border-color:#1A6A5A" onclick="switchTab(this,'iceland','itinerary')">🗓 行程</button>
+    <button class="tab-btn" onclick="switchTab(this,'iceland','tips')">💡 備忘</button>
+  </div>
+  <div class="tab-panel active" id="iceland-itinerary">
+    <div class="day-cards">
+
+```
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#3A8A7A,#1A6A5A)"><span class="num">1</span><span class="day-label">DAY</span></div>
+      <div class="day-card-info"><div class="day-card-date">1/19（日）</div><div class="day-card-title">抵達雷克雅維克</div><span class="day-card-loc">📍 Reykjavik</span></div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">16:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#1A6A5A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">抵達 · 🏨 機場附近住宿</p></div></div>
+    </div>
+  </div>
+
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#3A8A7A,#1A6A5A)"><span class="num">2</span><span class="day-label">DAY</span></div>
+      <div class="day-card-info"><div class="day-card-date">1/20（一）</div><div class="day-card-title">瀑布・黑沙灘日落</div><span class="day-card-loc">📍 南岸公路</span></div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">10:30</span></div><div class="tl-spine"><div class="tl-dot" style="background:#1A6A5A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">出發（開車 2.5 小時）</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">13:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>⭐ Seljalandsfoss 瀑布</strong></p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">15:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#1A6A5A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">Gígjagjá・Vík 紅教堂（測視力）</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">16:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>⭐ 黑沙灘日落</strong>・🏨 附近住</p></div></div>
+    </div>
+  </div>
+
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#4A7AA0,#2A5A80)"><span class="num">3</span><span class="day-label">DAY</span></div>
+      <div class="day-card-info"><div class="day-card-date">1/21（二）</div><div class="day-card-title">冰河湖・鑽石沙灘</div><span class="day-card-loc">📍 Jökulsárlón</span></div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">10:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#2A5A80"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">開車 2.5 小時</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">12:30</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>⭐ 冰河湖 + 鑽石冰沙灘</strong></p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">14:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#2A5A80"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">Svartifoss 岩石大瀑布（走上去 45 分，有時間再去）</p></div></div>
+    </div>
+  </div>
+
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#5A6A9A,#3A4A7A)"><span class="num">4</span><span class="day-label">DAY</span></div>
+      <div class="day-card-info"><div class="day-card-date">1/22（三）</div><div class="day-card-title">藍冰洞・玻璃屋極光</div><span class="day-card-loc">📍 冰川</span></div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">9:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>⭐ 藍冰洞</strong></p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">13:30</span></div><div class="tl-spine"><div class="tl-dot" style="background:#3A4A7A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">開車回玻璃屋（3 小時）・經過苔原 Eldhraun Lava Field</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">🌌</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>⭐ 玻璃屋看極光</strong></p></div></div>
+    </div>
+  </div>
+
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#3A8A7A,#1A6A5A)"><span class="num">5</span><span class="day-label">DAY</span></div>
+      <div class="day-card-info"><div class="day-card-date">1/23（四）</div><div class="day-card-title">黃金圈・藍色秘境</div><span class="day-card-loc">📍 Golden Circle</span></div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">11:30</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>⭐ Gullfoss 黃金瀑布 + Geysir 噴泉</strong></p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">13:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>⭐ 藍色秘境</strong></p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">15:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>⭐⭐⭐ Þingvellir 國家公園</strong></p></div></div>
+    </div>
+  </div>
+
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#3A8A7A,#1A6A5A)"><span class="num">6</span><span class="day-label">DAY</span></div>
+      <div class="day-card-info"><div class="day-card-date">1/24（五）</div><div class="day-card-title">教堂・彩虹街・藍湖溫泉</div><span class="day-card-loc">📍 Reykjavik → 機場</span></div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">10:30</span></div><div class="tl-spine"><div class="tl-dot" style="background:#1A6A5A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">Hallgrímskirkja 教堂</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">11:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#1A6A5A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">彩虹街拍照（拍完馬上走）</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">13:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>⭐ 藍湖溫泉 Blue Lagoon</strong></p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">18:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#1A6A5A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">機場・離開</p></div></div>
+    </div>
+  </div>
+
+</div>
+```
+
+  </div>
+  <div class="tab-panel" id="iceland-tips">
+    <div class="info-card"><div class="info-card-label">租車</div><div class="info-card-value">全程自駕，冬天需要四驅車・雪胎</div></div>
+    <div class="info-card"><div class="info-card-label">藍冰洞</div><div class="info-card-value">需提前預約導覽，1月是旺季容易滿</div></div>
+    <div class="info-card"><div class="info-card-label">極光</div><div class="info-card-value">玻璃屋那晚是最好機會，備選追極光行程</div></div>
+  </div>
+</div>
+
+<!-- ══════════ NORDIC ══════════ -->
+
+<div class="page" id="pg-nordic">
+  <div class="trip-hero">
+    <div class="trip-hero-bg" style="background:linear-gradient(160deg,#0a0f1a 0%,#1a2a4a 40%,#2a4a7a 75%,#3a6aaa 100%)"></div>
+    <div class="trip-hero-overlay"></div>
+    <button class="trip-hero-back" onclick="goHome()">← 所有行程</button>
+    <div class="trip-hero-content">
+      <p class="trip-hero-eyebrow">Denmark · Sweden · Finland · Estonia</p>
+      <h2 class="trip-hero-title">北歐 <em>聖誕</em></h2>
+      <p class="trip-hero-dates">12 / 19 — 12 / 29 · 2025</p>
+    </div>
+  </div>
+  <div class="trip-tabs">
+    <button class="tab-btn active" style="border-color:#2A4A7A" onclick="switchTab(this,'nordic','itinerary')">🗓 行程</button>
+    <button class="tab-btn" onclick="switchTab(this,'nordic','budget')">💰 費用</button>
+  </div>
+  <div class="tab-panel active" id="nordic-itinerary">
+    <div class="day-cards">
+
+```
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#5A7AB0,#3A5A90)"><span class="num">1</span><span class="day-label">DAY</span></div>
+      <div class="day-card-info"><div class="day-card-date">12/20（六）🇩🇰</div><div class="day-card-title">哥本哈根 City Walk</div><span class="day-card-loc">📍 Copenhagen</span></div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="outfit-tag">👔 毛毛外套</div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">9:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#3A5A90"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">Buka Bakery 早餐</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">10:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#3A5A90"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">管風琴教堂</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">12:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#3A5A90"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">Torvehallerne KBH 中央市場</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">14:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#3A5A90"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">City Walk</p><ul class="tl-sub"><li>國王新廣場・腓特烈教堂・新港彩虹屋</li><li>Gefion 噴泉・美人魚雕像</li></ul></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">16:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>⭐ 新港夕陽 + 聖誕市集</strong></p></div></div>
+    </div>
+  </div>
+
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#5A7AB0,#3A5A90)"><span class="num">2</span><span class="day-label">DAY</span></div>
+      <div class="day-card-info"><div class="day-card-date">12/21（日）🇩🇰</div><div class="day-card-title">安徒生博物館・Tivoli</div><span class="day-card-loc">📍 Copenhagen</span></div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="outfit-tag">👔 咖啡色毛毛＋短褲＋靴</div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">10:30</span></div><div class="tl-spine"><div class="tl-dot" style="background:#3A5A90"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">安徒生博物館 <span class="badge badge-book">📖 預約</span></p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">15:30</span></div><div class="tl-spine"><div class="tl-dot" style="background:#3A5A90"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">安徒生雕像・新嘉士伯美術館</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">17:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>⭐ Tivoli 聖誕市集</strong></p></div></div>
+    </div>
+  </div>
+
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#7A8AAA,#5A6A8A)"><span class="num">3</span><span class="day-label">DAY</span></div>
+      <div class="day-card-info"><div class="day-card-date">12/22（一）🇸🇪</div><div class="day-card-title">斯德哥爾摩・市政廳・魚湯</div><span class="day-card-loc">📍 Stockholm</span></div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="outfit-tag">👔 粉色毛衣</div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">9:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#5A6A8A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">寄行李・Lillebrors Bageri 肉桂捲</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">11:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#5A6A8A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">市政廳 <span class="badge badge-book">📖 訂</span></p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">15:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">Hötorgshallen 市場・<strong>Kajsas Fisk 魚湯</strong></p></div></div>
+    </div>
+  </div>
+
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#7A8AAA,#5A6A8A)"><span class="num">4</span><span class="day-label">DAY</span></div>
+      <div class="day-card-info"><div class="day-card-date">12/23（二）🇸🇪</div><div class="day-card-title">王宮・老城・聖誕市集</div><span class="day-card-loc">📍 Stockholm</span></div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="outfit-tag">👔 咖啡色毛衣＋長白羽絨</div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">10:30</span></div><div class="tl-spine"><div class="tl-dot" style="background:#5A6A8A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">斯德哥爾摩王宮（12:00 交接儀式）<span class="badge badge-book">📖</span></p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">13:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#5A6A8A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">大教堂・老城・Stockholms Gästabud 肉丸</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">14:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#5A6A8A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">Mariaberget 觀景夕陽</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">16:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>⭐ Stortorget 聖誕市集</strong></p></div></div>
+    </div>
+  </div>
+
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#7A8AAA,#5A6A8A)"><span class="num">5</span><span class="day-label">DAY</span></div>
+      <div class="day-card-info"><div class="day-card-date">12/24（三）🇸🇪→🚢🇪🇪</div><div class="day-card-title">郵輪夜渡塔林</div><span class="day-card-loc">📍 Stockholm → Tallinn</span></div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="outfit-tag">👔 毛毛外套</div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">白天</span></div><div class="tl-spine"><div class="tl-dot" style="background:#5A6A8A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">自由行動</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">17:30</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>🚢 Tallink 郵輪 斯德哥爾摩→塔林</strong><p class="tl-note">聖誕晚餐在船上・次日 10:45 抵達</p></p></div></div>
+    </div>
+  </div>
+
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#6A8AAA,#4A6A8A)"><span class="num">6</span><span class="day-label">DAY</span></div>
+      <div class="day-card-info"><div class="day-card-date">12/25（四）🇪🇪</div><div class="day-card-title">塔林一日遊</div><span class="day-card-loc">📍 Tallinn</span></div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="outfit-tag">👔 粉色毛衣</div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">10:45</span></div><div class="tl-spine"><div class="tl-dot" style="background:#4A6A8A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">抵達塔林・探索中世紀老城</p></div></div>
+    </div>
+  </div>
+
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#4A7AAA,#2A5A8A)"><span class="num">7</span><span class="day-label">DAY</span></div>
+      <div class="day-card-info"><div class="day-card-date">12/26（五）🇫🇮</div><div class="day-card-title">赫爾辛基・北極特快車</div><span class="day-card-loc">📍 Helsinki → Rovaniemi</span></div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="outfit-tag">👔 毛毛外套＋內搭褲</div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">7:30</span></div><div class="tl-spine"><div class="tl-dot" style="background:#2A5A8A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">🚢 塔林→赫爾辛基（2 小時）</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">11:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#2A5A8A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">中央圖書館・City Walk</p><ul class="tl-sub"><li>烏斯佩斯基東正教教堂・赫爾辛基座堂・集市廣場</li></ul></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">15:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">Kappeli 咖啡廳 <span class="badge badge-book">📖</span></p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">19:30</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>🚞 北極特快車出發</strong><p class="tl-note">臥鋪・次日 7:20 抵達羅瓦涅米</p></p></div></div>
+    </div>
+  </div>
+
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#3A6A9A,#1A4A7A)"><span class="num">8</span><span class="day-label">DAY</span></div>
+      <div class="day-card-info"><div class="day-card-date">12/27（六）🇫🇮</div><div class="day-card-title">羅瓦涅米・追極光</div><span class="day-card-loc">📍 Rovaniemi</span></div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="outfit-tag">👔 雪人毛衣</div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">10:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#1A4A7A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">憤怒鳥公園・紀念品</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">12:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#1A4A7A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">北極圈博物館</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">14:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">Nili 鹿肉餐廳</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">🌌</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>⭐ 追極光</strong></p></div></div>
+    </div>
+  </div>
+
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#3A6A9A,#1A4A7A)"><span class="num">9</span><span class="day-label">DAY</span></div>
+      <div class="day-card-info"><div class="day-card-date">12/28（日）🇫🇮</div><div class="day-card-title">聖誕老人村・哈士奇・馴鹿</div><span class="day-card-loc">📍 Santa Claus Village</span></div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="outfit-tag">👔 咖啡色毛衣</div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">9:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#1A4A7A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">遊客中心・Arctic Circle Line 跨北極圈</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">10:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">Santa Claus Office 合影 <span class="badge badge-price">€30</span></p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">10:40</span></div><div class="tl-spine"><div class="tl-dot" style="background:#1A4A7A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">Santa's Salmon Place 鮭魚湯（排隊 1–2 小時，很冷）</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">12:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>⭐ 哈士奇雪橇</strong> <span class="badge badge-price">€45</span>・<strong>馴鹿雪橇</strong> <span class="badge badge-price">€40</span></p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">13:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#1A4A7A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">聖誕村拍照・Mrs. Santa Claus・寄信</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">🌌</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>⭐ 追極光</strong></p></div></div>
+    </div>
+  </div>
+
+</div>
+```
+
+  </div>
+  <div class="tab-panel" id="nordic-budget">
+    <div class="info-card">
+      <div class="info-card-label">費用明細（1 人）</div>
+      <div class="info-card-value">
+        <div class="cost-row"><span class="cost-label">機票來回</span><span class="cost-val">€191</span></div>
+        <div class="cost-row"><span class="cost-label">郵輪</span><span class="cost-val">€123</span></div>
+        <div class="cost-row"><span class="cost-label">北極特快車</span><span class="cost-val">€150</span></div>
+        <div class="cost-row"><span class="cost-label">丹麥住宿 3 晚</span><span class="cost-val">€87</span></div>
+        <div class="cost-row"><span class="cost-label">瑞典住宿 2 晚</span><span class="cost-val">€72</span></div>
+        <div class="cost-row"><span class="cost-label">塔林住宿 1 晚</span><span class="cost-val">€29</span></div>
+        <div class="cost-row"><span class="cost-label">羅瓦涅米住宿</span><span class="cost-val">€354</span></div>
+        <div class="cost-row"><span class="cost-label">哥本哈根→斯德哥爾摩</span><span class="cost-val">€81</span></div>
+      </div>
+    </div>
+    <div class="cost-total"><span class="cost-total-label">合計（1 人）</span><span class="cost-total-val">≈ €1,121</span></div>
+  </div>
+</div>
+
+<!-- ══════════ BENELUX ══════════ -->
+
+<div class="page" id="pg-benelux">
+  <div class="trip-hero">
+    <div class="trip-hero-bg" style="background:linear-gradient(160deg,#1a0a2a 0%,#3a1a5a 40%,#6a3a9a 75%,#8a5aba 100%)"></div>
+    <div class="trip-hero-overlay"></div>
+    <button class="trip-hero-back" onclick="goHome()">← 所有行程</button>
+    <div class="trip-hero-content">
+      <p class="trip-hero-eyebrow">Netherlands · Belgium · Luxembourg</p>
+      <h2 class="trip-hero-title">荷比盧</h2>
+      <p class="trip-hero-dates">1 / 25 — 2 / 3 · 2026</p>
+    </div>
+  </div>
+  <div class="trip-tabs">
+    <button class="tab-btn active" style="border-color:#5A3A8E" onclick="switchTab(this,'benelux','itinerary')">🗓 行程</button>
+    <button class="tab-btn" onclick="switchTab(this,'benelux','tips')">💡 備忘</button>
+  </div>
+  <div class="tab-panel active" id="benelux-itinerary">
+    <div class="day-cards">
+
+```
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#7A5AAE,#5A3A8E)"><span class="num">1</span><span class="day-label">DAY</span></div>
+      <div class="day-card-info"><div class="day-card-date">1/26（日）🇳🇱</div><div class="day-card-title">阿姆斯特丹 City Walk</div><span class="day-card-loc">📍 Amsterdam</span></div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">11:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#5A3A8E"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">梵谷博物館 <span class="badge badge-book">📖 預約</span></p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">下午</span></div><div class="tl-spine"><div class="tl-dot" style="background:#5A3A8E"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">水貝廣場 Dam・9街手工藝逛逛</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">傍晚</span></div><div class="tl-spine"><div class="tl-dot" style="background:#5A3A8E"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">Damrak 七彩屋・藍調運河・紅燈區</p></div></div>
+    </div>
+  </div>
+
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#7A5AAE,#5A3A8E)"><span class="num">2</span><span class="day-label">DAY</span></div>
+      <div class="day-card-info"><div class="day-card-date">1/27（一）🇳🇱</div><div class="day-card-title">風車村・贊丹樂高小鎮</div><span class="day-card-loc">📍 Zaanse Schans</span></div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">9:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#5A3A8E"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">Zaanse Schans 風車村</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">11:30</span></div><div class="tl-spine"><div class="tl-dot" style="background:#5A3A8E"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">Stadshart Zaandam 樂高小鎮</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">下午</span></div><div class="tl-spine"><div class="tl-dot" style="background:#5A3A8E"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">Damrak 七彩屋・藍調運河</p></div></div>
+    </div>
+  </div>
+
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#7A5AAE,#5A3A8E)"><span class="num">3</span><span class="day-label">DAY</span></div>
+      <div class="day-card-info"><div class="day-card-date">1/28（二）🇳🇱</div><div class="day-card-title">海牙・鹿特丹</div><span class="day-card-loc">📍 The Hague → Rotterdam</span></div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">10:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#5A3A8E"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">海牙 The Hague</p><ul class="tl-sub"><li>Mauritshuis（戴珍珠耳環的少女）</li><li>和平宮・De Pier 海邊</li></ul></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">16:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#5A3A8E"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">鹿特丹</p><ul class="tl-sub"><li>Markthal 市場・方塊屋・鉛筆樓</li></ul></div></div>
+    </div>
+  </div>
+
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#9A5AAA,#7A3A8A)"><span class="num">4</span><span class="day-label">DAY</span></div>
+      <div class="day-card-info"><div class="day-card-date">1/29（三）🇧🇪</div><div class="day-card-title">布魯塞爾 City Walk</div><span class="day-card-loc">📍 Brussels</span></div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">15:30</span></div><div class="tl-spine"><div class="tl-dot" style="background:#7A3A8A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">Check-in → Walkcity</p><ul class="tl-sub"><li>Manneken Pis 尿尿男童・Belgian Waffles</li><li>Grand-Place 廣場・Royal Gallery 拱廊（買巧克力）</li><li>Maison Dandoy・藍色精靈通道・尿尿女童・尿尿小狗</li><li>教堂・Parc de Bruxelles 日落</li></ul></div></div>
+    </div>
+  </div>
+
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#9A5AAA,#7A3A8A)"><span class="num">5</span><span class="day-label">DAY</span></div>
+      <div class="day-card-info"><div class="day-card-date">1/30（四）🇧🇪</div><div class="day-card-title">布魯日 + 根特</div><span class="day-card-loc">📍 Bruges → Ghent</span></div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">9:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#7A3A8A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>布魯日 Bruges</strong></p><ul class="tl-sub"><li>Belfort 鐘樓・市政廳・Church of Our Lady・Minnewater 愛之湖</li></ul></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">14:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>根特 Ghent</strong></p><ul class="tl-sub"><li>Saint Bavo's Cathedral・Belfry・Saint Michael's Bridge・伯爵城堡</li></ul></div></div>
+    </div>
+  </div>
+
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#9A5AAA,#7A3A8A)"><span class="num">6</span><span class="day-label">DAY</span></div>
+      <div class="day-card-info"><div class="day-card-date">1/31（五）🇧🇪</div><div class="day-card-title">布魯塞爾・歐盟・王宮</div><span class="day-card-loc">📍 Brussels</span></div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">早</span></div><div class="tl-spine"><div class="tl-dot" style="background:#7A3A8A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">European Parliament 歐盟總部</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">中</span></div><div class="tl-spine"><div class="tl-dot" style="background:#7A3A8A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">Palais Royal 王宮</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">16:42</span></div><div class="tl-spine"><div class="tl-dot" style="background:#7A3A8A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">Bye 布魯塞爾 👋</p></div></div>
+    </div>
+  </div>
+
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#6A4A9E,#4A2A7E)"><span class="num">7</span><span class="day-label">DAY</span></div>
+      <div class="day-card-info"><div class="day-card-date">2/1（六）🇱🇺</div><div class="day-card-title">盧森堡一日遊</div><span class="day-card-loc">📍 Luxembourg City</span></div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">8:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#4A2A7E"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">布魯塞爾出發 Klook 包車</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">全天</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>盧森堡市</strong></p><ul class="tl-sub"><li>Pont Adolphe 橋 🌉・Gëlle Fra 黃金女神</li><li>Cathédrale Notre-Dame・Palais Grand-Ducal 大公宮</li><li>Chemin de la Corniche 懸崖步道・全景電梯</li></ul></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">20:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#4A2A7E"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">回布魯塞爾</p></div></div>
+    </div>
+  </div>
+
+</div>
+```
+
+  </div>
+  <div class="tab-panel" id="benelux-tips">
+    <div class="info-card"><div class="info-card-label">住宿</div><div class="info-card-value">easyHotel Brussels City Centre（2晚）・Bedford Hotel（2晚）</div></div>
+    <div class="info-card"><div class="info-card-label">盧森堡交通</div><div class="info-card-value">Klook 包車 8:00–20:00，從布魯塞爾來回最方便</div></div>
+  </div>
+</div>
+
+<!-- ══════════ GERMANY ══════════ -->
+
+<div class="page" id="pg-germany">
+  <div class="trip-hero">
+    <div class="trip-hero-bg" style="background:linear-gradient(160deg,#1a0a0a 0%,#4a1a1a 40%,#8a3a2a 75%,#aa5a3a 100%)"></div>
+    <div class="trip-hero-overlay"></div>
+    <button class="trip-hero-back" onclick="goHome()">← 所有行程</button>
+    <div class="trip-hero-content">
+      <p class="trip-hero-eyebrow">Germany · Bavaria</p>
+      <h2 class="trip-hero-title">德國 <em>巴伐利亞</em></h2>
+      <p class="trip-hero-dates">12 / 13 — 12 / 15 · 2025</p>
+    </div>
+  </div>
+  <div class="trip-tabs">
+    <button class="tab-btn active" style="border-color:#8A2020" onclick="switchTab(this,'germany','itinerary')">🗓 行程</button>
+    <button class="tab-btn" onclick="switchTab(this,'germany','tips')">💡 備忘</button>
+  </div>
+  <div class="tab-panel active" id="germany-itinerary">
+    <div class="day-cards">
+
+```
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#AA4040,#8A2020)"><span class="num">1</span><span class="day-label">DAY</span></div>
+      <div class="day-card-info"><div class="day-card-date">12/13（六）</div><div class="day-card-title">慕尼黑 City Walk</div><span class="day-card-loc">📍 München</span></div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">9:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#8A2020"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">Café Frischhut — 德式炸油條甜甜圈</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">10:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#8A2020"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">慕尼黑王宮 <span class="badge badge-price">€9</span><p class="tl-note">有中文解說</p></p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">12:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#8A2020"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">穀物市場 Viktualienmarkt</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">14:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#8A2020"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">逛街</p><ul class="tl-sub"><li>HARIBO Shop・Vinzenzmurr 脆皮豬堡</li><li>聖母教堂・市政廳（路過）</li></ul></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">17:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>⭐ 瑪麗亞廣場聖誕市集</strong></p></div></div>
+    </div>
+  </div>
+
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#AA4040,#8A2020)"><span class="num">2</span><span class="day-label">DAY</span></div>
+      <div class="day-card-info"><div class="day-card-date">12/14（日）</div><div class="day-card-title">⭐ 新天鵝堡・林德霍夫・上阿瑪高</div><span class="day-card-loc">📍 Neuschwanstein · Klook 套裝</span></div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">8:30</span></div><div class="tl-spine"><div class="tl-dot" style="background:#8A2020"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">出發（Klook 全日套裝）</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">全天</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>⭐ 新天鵝堡 Neuschwanstein</strong></p><ul class="tl-sub"><li>林德霍夫宮 Linderhof Palace</li><li>上阿瑪高小鎮 Oberammergau</li></ul></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">19:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>皇家啤酒屋 — 啤酒 + 豬腳</strong></p></div></div>
+      <div class="note-box">Klook 套裝含林德霍夫宮和上阿瑪高，比自己搭車（轉 4 次）划算很多。</div>
+    </div>
+  </div>
+
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#AA4040,#8A2020)"><span class="num">3</span><span class="day-label">DAY</span></div>
+      <div class="day-card-info"><div class="day-card-date">12/15（一）</div><div class="day-card-title">紐倫堡 City Walk + 聖誕市集</div><span class="day-card-loc">📍 Nuremberg</span></div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">11:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#8A2020"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">工匠廣場美食</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">12:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#8A2020"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">聖羅倫茲教堂・婚姻噴泉</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">14:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#8A2020"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">紐倫堡城堡</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">16:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#8A2020"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">老城</p><ul class="tl-sub"><li>Schöner Brunnen 美泉・聖母教堂・Nürnberger Lebkuchen 薑餅</li></ul></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">18:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>⭐ 紐倫堡聖誕市集</strong></p></div></div>
+    </div>
+  </div>
+
+</div>
+```
+
+  </div>
+  <div class="tab-panel" id="germany-tips">
+    <div class="info-card"><div class="info-card-label">新天鵝堡交通建議</div><div class="info-card-value">Klook 套裝最划算，自己搭車需轉乘 4 次＋走路 30 分鐘上山，容易誤點</div></div>
+  </div>
+</div>
+
+<script>
+function goHome() {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('pg-index').classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function openTrip(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('pg-' + id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function toggleDay(card) {
+  const isOpen = card.classList.contains('open');
+  // Close all in same container
+  card.closest('.day-cards').querySelectorAll('.day-card').forEach(c => c.classList.remove('open'));
+  if (!isOpen) card.classList.add('open');
+}
+
+function switchTab(btn, trip, panel) {
+  // Deactivate all tabs in this trip
+  btn.closest('.trip-tabs').querySelectorAll('.tab-btn').forEach(b => {
+    b.classList.remove('active');
+    b.style.borderBottomColor = 'transparent';
+  });
+  btn.classList.add('active');
+  // Deactivate all panels
+  document.querySelectorAll(`[id^="${trip}-"]`).forEach(p => p.classList.remove('active'));
+  document.getElementById(`${trip}-${panel}`).classList.add('active');
+  // Re-apply border color
+  const colors = {france:'#3A6B8A',czech:'#7A4E2A',iceland:'#1A6A5A',nordic:'#2A4A7A',benelux:'#5A3A8E',germany:'#8A2020',croatia:'#0A5A8A',indonesia:'#0A6A2A',phuquoc:'#A86020',malaysia:'#8A4A0A'};
+  btn.style.borderBottomColor = colors[trip] || '#C8A96E';
+}
+</script>
+
+<!-- ══════════ CROATIA ══════════ -->
+
+<div class="page" id="pg-croatia">
+  <div class="trip-hero">
+    <div class="trip-hero-bg" style="background:linear-gradient(160deg,#041824 0%,#0a3a5a 40%,#1a6a9a 75%,#3a9aca 100%)"></div>
+    <div class="trip-hero-overlay"></div>
+    <button class="trip-hero-back" onclick="goHome()">← 所有行程</button>
+    <div class="trip-hero-content">
+      <p class="trip-hero-eyebrow">Croatia · Adriatic Coast</p>
+      <h2 class="trip-hero-title">克羅埃西亞 <em>杜布羅夫</em></h2>
+      <p class="trip-hero-dates">10 / 11 — 10 / 13 · 2025</p>
+    </div>
+  </div>
+  <div class="trip-tabs">
+    <button class="tab-btn active" style="border-color:#0A5A8A" onclick="switchTab(this,'croatia','itinerary')">🗓 行程</button>
+    <button class="tab-btn" onclick="switchTab(this,'croatia','budget')">💰 費用</button>
+    <button class="tab-btn" onclick="switchTab(this,'croatia','food')">🍽 餐廳</button>
+  </div>
+  <div class="tab-panel active" id="croatia-itinerary">
+    <div class="day-cards">
+
+```
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#2A7AAA,#0A5A8A)"><span class="num">1</span><span class="day-label">DAY</span></div>
+      <div class="day-card-info"><div class="day-card-date">10/11（六）</div><div class="day-card-title">抵達・夜間散步</div><span class="day-card-loc">📍 Dubrovnik</span></div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">22:15</span></div><div class="tl-spine"><div class="tl-dot" style="background:#0A5A8A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">BOD → DBV 抵達 <span class="badge badge-price">€34</span></p></div></div>
+    </div>
+  </div>
+
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#2A7AAA,#0A5A8A)"><span class="num">2</span><span class="day-label">DAY</span></div>
+      <div class="day-card-info"><div class="day-card-date">10/12（日）</div><div class="day-card-title">城牆・Buža Bar 夕陽</div><span class="day-card-loc">📍 Dubrovnik Old City</span></div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">8:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#0A5A8A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">Bosanka Viewpoint</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">9:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>⭐ Sky Bike 空中腳踏車</strong> <span class="badge badge-price">€35</span></p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">10:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#0A5A8A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">Banje Beach 海灘</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">11:30</span></div><div class="tl-spine"><div class="tl-dot" style="background:#0A5A8A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">Brunch</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">13:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#0A5A8A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">City Walk</p><ul class="tl-sub"><li>Sponza 宮 <span class="badge badge-price">€5</span></li><li>聖布萊斯教堂・總督宮 <span class="badge badge-price">€15</span></li><li>Peppino 必吃冰淇淋・Jesuit Stairs</li><li>Franciscan 博物館・羅維里耶納克要塞</li></ul></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">16:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>⭐ 老城牆一圈</strong> <span class="badge badge-price">€40</span><p class="tl-note">從 Pile Gate 上城牆</p></p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">17:30</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>⭐ Buža Bar 懸崖酒吧看夕陽</strong></p></div></div>
+    </div>
+  </div>
+
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#2A7AAA,#0A5A8A)"><span class="num">3</span><span class="day-label">DAY</span></div>
+      <div class="day-card-info"><div class="day-card-date">10/13（一）</div><div class="day-card-title">離開・回波爾多</div><span class="day-card-loc">📍 DBV → ORY → BOD</span></div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">9:10</span></div><div class="tl-spine"><div class="tl-dot" style="background:#0A5A8A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">DBV → ORY <span class="badge badge-price">€40</span></p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">19:11</span></div><div class="tl-spine"><div class="tl-dot" style="background:#0A5A8A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">ORY → BOD <span class="badge badge-price">€27</span></p></div></div>
+    </div>
+  </div>
+
+</div>
+```
+
+  </div>
+  <div class="tab-panel" id="croatia-budget">
+    <div class="info-card">
+      <div class="info-card-label">費用明細（1 人）</div>
+      <div class="info-card-value">
+        <div class="cost-row"><span class="cost-label">✈️ 機票</span><span class="cost-val">€101 / $3600</span></div>
+        <div class="cost-row"><span class="cost-label">🏨 住宿 2 晚</span><span class="cost-val">$3170</span></div>
+        <div class="cost-row"><span class="cost-label">🎫 Day Pass（景點）</span><span class="cost-val">€40 / $2000</span></div>
+        <div class="cost-row"><span class="cost-label">🚌 機場大巴往返</span><span class="cost-val">€15</span></div>
+      </div>
+    </div>
+    <div class="cost-total"><span class="cost-total-label">合計（不含餐飲）</span><span class="cost-total-val">≈ $10,300</span></div>
+  </div>
+  <div class="tab-panel" id="croatia-food">
+    <div class="info-card">
+      <div class="info-card-label">A · 最推薦日常</div>
+      <div class="info-card-value"><strong>Gradska kavana Arsenal</strong><br>市政廳旁，早午餐 €10+，義大利麵 €20+。吃完直接逛老城，動線最順。景美、不貴、有特色海鮮。</div>
+    </div>
+    <div class="info-card">
+      <div class="info-card-label">B · 景最漂亮</div>
+      <div class="info-card-value"><strong>Panorama</strong><br>山上景觀餐廳，Sky Bike 旁邊，午餐 €20+。配合 Sky Bike 行程，景最震撼。</div>
+    </div>
+    <div class="info-card">
+      <div class="info-card-label">C · 最道地好吃</div>
+      <div class="info-card-value"><strong>Bokar Dubrovnik</strong><br>必吃：小卷 €14・生蠔 6 顆 €21・墨汁燉飯 €20・烤布蕾 €6。最有特色，建議當晚餐慢慢吃。</div>
+    </div>
+    <div class="note-box">建議：午餐 A（吃完直接走 city walk），晚餐 C（慢慢享用海鮮）</div>
+  </div>
+</div>
+
+<!-- ══════════ INDONESIA ══════════ -->
+
+<div class="page" id="pg-indonesia">
+  <div class="trip-hero">
+    <div class="trip-hero-bg" style="background:linear-gradient(160deg,#0a1a04 0%,#1a4a0a 40%,#2a7a1a 75%,#4aaa3a 100%)"></div>
+    <div class="trip-hero-overlay"></div>
+    <button class="trip-hero-back" onclick="goHome()">← 所有行程</button>
+    <div class="trip-hero-content">
+      <p class="trip-hero-eyebrow">Indonesia · Java</p>
+      <h2 class="trip-hero-title">雅加達 <em>＋ 萬隆</em></h2>
+      <p class="trip-hero-dates">6 / 21 — 6 / 27 · 2025</p>
+    </div>
+  </div>
+  <div class="trip-tabs">
+    <button class="tab-btn active" style="border-color:#0A6A2A" onclick="switchTab(this,'indonesia','itinerary')">🗓 行程</button>
+  </div>
+  <div class="tab-panel active" id="indonesia-itinerary">
+    <div class="day-cards">
+
+```
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#2A8A4A,#0A6A2A)"><span class="num">1</span><span class="day-label">DAY</span></div>
+      <div class="day-card-info"><div class="day-card-date">6/21（六）</div><div class="day-card-title">抵達雅加達→萬隆</div><span class="day-card-loc">📍 Jakarta → Bandung</span></div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">14:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#0A6A2A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">抵達雅加達</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">17:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#0A6A2A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">到萬隆</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">18:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">去吃晚餐</p></div></div>
+    </div>
+  </div>
+
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#2A8A4A,#0A6A2A)"><span class="num">2</span><span class="day-label">DAY</span></div>
+      <div class="day-card-info"><div class="day-card-date">6/22（日）</div><div class="day-card-title">牛奶湖・餵鹿・火山・夜市</div><span class="day-card-loc">📍 萬隆郊區</span></div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">7:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#0A6A2A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">搭車出發（1.5 小時）</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">9:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>⭐ Kawah Putih 卡瓦普定牛奶湖</strong></p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">10:30</span></div><div class="tl-spine"><div class="tl-dot" style="background:#0A6A2A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">Penangkaran Rusa Ranca Upas 餵鹿</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">13:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>Dago Bakery Punclut 城堡午餐</strong></p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">16:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#0A6A2A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">覆舟火山</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">19:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">夜市</p></div></div>
+    </div>
+  </div>
+
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#2A8A4A,#0A6A2A)"><span class="num">3</span><span class="day-label">DAY</span></div>
+      <div class="day-card-info"><div class="day-card-date">6/23（一）</div><div class="day-card-title">Braga City Walk</div><span class="day-card-loc">📍 Bandung</span></div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">全天</span></div><div class="tl-spine"><div class="tl-dot" style="background:#0A6A2A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">Braga CityWalk 萬隆市區漫步</p></div></div>
+    </div>
+  </div>
+
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#4A8A6A,#2A6A4A)"><span class="num">4</span><span class="day-label">DAY</span></div>
+      <div class="day-card-info"><div class="day-card-date">6/24（二）</div><div class="day-card-title">回雅加達・中國城晚餐</div><span class="day-card-loc">📍 Bandung → Jakarta</span></div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">14:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#2A6A4A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">搭車回雅加達（4 小時）</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">19:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">Cove at Batavia PIK 中式建築</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">19:30</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">Pantjoran Chinatown PIK 中國城晚餐<p class="tl-note">Oyster Dealer 各國生蠔</p></p></div></div>
+    </div>
+  </div>
+
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#4A8A6A,#2A6A4A)"><span class="num">5</span><span class="day-label">DAY</span></div>
+      <div class="day-card-info"><div class="day-card-date">6/25（三）</div><div class="day-card-title">雅加達 City Walk</div><span class="day-card-loc">📍 Jakarta</span></div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">9:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#2A6A4A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">City Walk</p><ul class="tl-sub"><li>獨立廣場・國家紀念塔</li><li>伊斯蒂克拉爾清真寺・雅加達大教堂</li></ul></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">12:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>Cafe Batavia 午餐</strong><p class="tl-note">荷蘭老城區 Taman Fatahillah</p></p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">14:30</span></div><div class="tl-spine"><div class="tl-dot" style="background:#2A6A4A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">海洋世界（沒時間不要去）</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">17:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>⭐ Aloha 海邊市集夕陽 + 晚餐</strong></p></div></div>
+    </div>
+  </div>
+
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#4A8A6A,#2A6A4A)"><span class="num">6</span><span class="day-label">DAY</span></div>
+      <div class="day-card-info"><div class="day-card-date">6/26（四）</div><div class="day-card-title">縮影公園・拉古南動物園</div><span class="day-card-loc">📍 Jakarta</span></div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">9:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#2A6A4A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">縮影公園 Taman Mini Indonesia</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">14:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#2A6A4A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">拉古南動物園 Ragunan Zoo</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">19:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">Pasar Santa 夜市</p></div></div>
+    </div>
+  </div>
+
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#4A8A6A,#2A6A4A)"><span class="num">7</span><span class="day-label">DAY</span></div>
+      <div class="day-card-info"><div class="day-card-date">6/27（五）</div><div class="day-card-title">回台灣</div><span class="day-card-loc">📍 Jakarta → 台灣</span></div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">全天</span></div><div class="tl-spine"><div class="tl-dot" style="background:#2A6A4A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">回台灣 ✈️</p></div></div>
+    </div>
+  </div>
+
+</div>
+```
+
+  </div>
+</div>
+
+<!-- ══════════ PHU QUOC ══════════ -->
+
+<div class="page" id="pg-phuquoc">
+  <div class="trip-hero">
+    <div class="trip-hero-bg" style="background:linear-gradient(160deg,#1a0a04 0%,#5a2a0a 35%,#c4722a 65%,#e8a04a 100%)"></div>
+    <div class="trip-hero-overlay"></div>
+    <button class="trip-hero-back" onclick="goHome()">← 所有行程</button>
+    <div class="trip-hero-content">
+      <p class="trip-hero-eyebrow">Vietnam · Phu Quoc Island</p>
+      <h2 class="trip-hero-title">富國島 <em>樂園天堂</em></h2>
+      <p class="trip-hero-dates">1 / 11 — 1 / 15 · 2026</p>
+    </div>
+  </div>
+  <div class="trip-tabs">
+    <button class="tab-btn active" style="border-color:#A86020" onclick="switchTab(this,'phuquoc','itinerary')">🗓 行程</button>
+    <button class="tab-btn" onclick="switchTab(this,'phuquoc','budget')">💰 費用</button>
+  </div>
+  <div class="tab-panel active" id="phuquoc-itinerary">
+    <div class="day-cards">
+
+```
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#C8823A,#A86020)"><span class="num">1</span><span class="day-label">DAY</span></div>
+      <div class="day-card-info"><div class="day-card-date">1/11（六）</div><div class="day-card-title">抵達・東陽夜市</div><span class="day-card-loc">📍 Phu Quoc · M Hotel</span></div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">7:45</span></div><div class="tl-spine"><div class="tl-dot" style="background:#A86020"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">桃園 → 胡志明</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">13:20</span></div><div class="tl-spine"><div class="tl-dot" style="background:#A86020"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">到富國島 ✈️</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">15:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#A86020"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">飯店休息・玩設施<p class="tl-note">🏨 M Hotel Rooftop Ocean View</p></p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">19:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>⭐ 東陽夜市</strong><p class="tl-note">富國島唯一夜市</p></p></div></div>
+    </div>
+  </div>
+
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#C8823A,#A86020)"><span class="num">2</span><span class="day-label">DAY</span></div>
+      <div class="day-card-info"><div class="day-card-date">1/12（日）</div><div class="day-card-title">纜車・香島樂園・Kiss of the Sea</div><span class="day-card-loc">📍 南邊</span></div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">9:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>⭐ 跨海纜車</strong></p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">10:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#A86020"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">香島樂園 水陸樂園<p class="tl-note">午餐 buffet 在園內</p></p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">16:30</span></div><div class="tl-spine"><div class="tl-dot" style="background:#A86020"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">Kiss Bridge 親吻橋</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">17:30</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>日落小鎮</strong>・拍照逛逛・晚餐・按摩</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">21:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>⭐ Kiss of the Sea Show 煙火秀</strong><p class="tl-note">提早佔位</p></p></div></div>
+      <div class="note-box">🎫 Klook 套票：纜車來回＋樂園＋午餐＋表演＋親吻橋 $1,614</div>
+    </div>
+  </div>
+
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#C8823A,#A86020)"><span class="num">3</span><span class="day-label">DAY</span></div>
+      <div class="day-card-info"><div class="day-card-date">1/13（一）</div><div class="day-card-title">Safari 動物園・珍珠樂園</div><span class="day-card-loc">📍 北邊</span></div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">10:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>⭐ Safari 動物園・長頸鹿餐廳</strong></p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">13:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#A86020"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">珍珠樂園</p><ul class="tl-sub"><li>14:00 美人魚秀</li><li>18:30 城堡煙火秀</li></ul></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">19:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#A86020"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">富國大世界（21:30 show）</p></div></div>
+      <div class="note-box">🎫 Klook 套票：樂園＋動物園 $1,723</div>
+    </div>
+  </div>
+
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#D4924A,#B47030)"><span class="num">4</span><span class="day-label">DAY</span></div>
+      <div class="day-card-info"><div class="day-card-date">1/14（二）</div><div class="day-card-title">泥巴浴・沙灘耍廢・沙灘酒吧</div><span class="day-card-loc">📍 Sanato Beach · Dusit Princess</span></div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">12:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#B47030"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">自然醒退房<p class="tl-note">🏨 換住 Dusit Princess 海景房</p></p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">14:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>泥巴浴＋桑拿＋水療</strong> <span class="badge badge-price">$830</span></p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">15:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>⭐ Sanato Sunset Beach 躺沙灘・等日落</strong></p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">18:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#B47030"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">亂晃找吃的・越式洗髮 or 按摩</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">21:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>⭐ Ocsen 沙灘酒吧 火舞秀</strong></p></div></div>
+    </div>
+  </div>
+
+</div>
+```
+
+  </div>
+  <div class="tab-panel" id="phuquoc-budget">
+    <div class="info-card">
+      <div class="info-card-label">費用明細（1 人）</div>
+      <div class="info-card-value">
+        <div class="cost-row"><span class="cost-label">🏨 住宿（M Hotel 3晚＋Dusit 1晚）</span><span class="cost-val">$8,500</span></div>
+        <div class="cost-row"><span class="cost-label">🎫 活動票（纜車、樂園、動物園）</span><span class="cost-val">$4,200</span></div>
+        <div class="cost-row"><span class="cost-label">🍽 餐飲</span><span class="cost-val">$2,000</span></div>
+        <div class="cost-row"><span class="cost-label">🚗 交通（Grab）</span><span class="cost-val">$500</span></div>
+      </div>
+    </div>
+    <div class="cost-total"><span class="cost-total-label">合計（1 人）</span><span class="cost-total-val">$15,200</span></div>
+  </div>
+</div>
+
+<!-- ══════════ MALAYSIA / SINGAPORE ══════════ -->
+
+<div class="page" id="pg-malaysia">
+  <div class="trip-hero">
+    <div class="trip-hero-bg" style="background:linear-gradient(160deg,#1a0a04 0%,#5a2a04 35%,#aa6a14 65%,#d4922a 100%)"></div>
+    <div class="trip-hero-overlay"></div>
+    <button class="trip-hero-back" onclick="goHome()">← 所有行程</button>
+    <div class="trip-hero-content">
+      <p class="trip-hero-eyebrow">Malaysia · Singapore</p>
+      <h2 class="trip-hero-title">吉隆坡 <em>檳城 新加坡</em></h2>
+      <p class="trip-hero-dates">1 / 15 — 1 / 23 · 2026</p>
+    </div>
+  </div>
+  <div class="trip-tabs">
+    <button class="tab-btn active" style="border-color:#8A4A0A" onclick="switchTab(this,'malaysia','itinerary')">🗓 行程</button>
+    <button class="tab-btn" onclick="switchTab(this,'malaysia','budget')">💰 費用</button>
+  </div>
+  <div class="tab-panel active" id="malaysia-itinerary">
+    <div class="day-cards">
+
+```
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#AA6A2A,#8A4A0A)"><span class="num">5</span><span class="day-label">DAY</span></div>
+      <div class="day-card-info"><div class="day-card-date">1/15（三）🇲🇾</div><div class="day-card-title">抵達吉隆坡・粉紅清真寺</div><span class="day-card-loc">📍 Kuala Lumpur</span></div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">14:10</span></div><div class="tl-spine"><div class="tl-dot" style="background:#8A4A0A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">富國島 → 吉隆坡 ✈️</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">18:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">粉紅清真寺打卡（有時間的話）</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">晚</span></div><div class="tl-spine"><div class="tl-dot" style="background:#8A4A0A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">Check-in Ceylons Suites・隨便吃宵夜</p></div></div>
+    </div>
+  </div>
+
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#AA6A2A,#8A4A0A)"><span class="num">6</span><span class="day-label">DAY</span></div>
+      <div class="day-card-info"><div class="day-card-date">1/16（四）🇲🇾</div><div class="day-card-title">吉隆坡 City Walk</div><span class="day-card-loc">📍 Kuala Lumpur</span></div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">早</span></div><div class="tl-spine"><div class="tl-dot" style="background:#8A4A0A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">TG's Bistro 飛餅早餐 🫓</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">上午</span></div><div class="tl-spine"><div class="tl-dot" style="background:#8A4A0A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">雙子星塔・獨立廣場・吉隆坡塔</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">下午</span></div><div class="tl-spine"><div class="tl-dot" style="background:#8A4A0A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">茨廠街</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">晚</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>阿羅街美食</strong></p><ul class="tl-sub"><li>新峰肉骨茶・榴蓮廣場・華陽冰室</li></ul></div></div>
+    </div>
+  </div>
+
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#C47A3A,#A45A1A)"><span class="num">7</span><span class="day-label">DAY</span></div>
+      <div class="day-card-info"><div class="day-card-date">1/17（五）🇲🇾</div><div class="day-card-title">檳城 City Walk・升旗山夕陽</div><span class="day-card-loc">📍 Penang</span></div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">8:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#A45A1A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">吉隆坡 → 檳城 ✈️</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">13:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#A45A1A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">City Walk 右上角</p><ul class="tl-sub"><li>小印度・喬治城・姓氏橋</li><li>炒粉粿・多春茶室・Green Tomyam 米其林・蠔煎・叻沙</li></ul></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">17:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>⭐ 升旗山看夕陽＋夜景</strong> <span class="badge badge-price">$550</span></p></div></div>
+    </div>
+  </div>
+
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#C47A3A,#A45A1A)"><span class="num">8</span><span class="day-label">DAY</span></div>
+      <div class="day-card-info"><div class="day-card-date">1/18（六）🇲🇾</div><div class="day-card-title">海邊酒精路跑・沙灘耍廢</div><span class="day-card-loc">📍 Batu Ferringhi</span></div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">早</span></div><div class="tl-spine"><div class="tl-dot" style="background:#A45A1A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">自然醒去按摩</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">中</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>⭐ 峇都丁宜海灘躺平看夕陽</strong></p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">傍晚</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">Old Sense Beach Bar 調酒</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">晚</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">See You 披薩・Rollney 冰淇淋・Frandy Beach Bar 調酒晚餐</p></div></div>
+    </div>
+  </div>
+
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#6A8A4A,#4A6A2A)"><span class="num">9</span><span class="day-label">DAY</span></div>
+      <div class="day-card-info"><div class="day-card-date">1/19（日）🇲🇾→🇸🇬</div><div class="day-card-title">檳城早午餐・抵達新山</div><span class="day-card-loc">📍 Penang → Johor Bahru</span></div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">早</span></div><div class="tl-spine"><div class="tl-dot" style="background:#4A6A2A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">Urban Daybreak 早午餐（繼續一直吃）</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">15:25</span></div><div class="tl-spine"><div class="tl-dot" style="background:#4A6A2A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">檳城 → 新山 ✈️ 16:40 抵達</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">晚</span></div><div class="tl-spine"><div class="tl-dot" style="background:#4A6A2A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">住 SKS 新山</p></div></div>
+    </div>
+  </div>
+
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#6A8A4A,#4A6A2A)"><span class="num">10</span><span class="day-label">DAY</span></div>
+      <div class="day-card-info"><div class="day-card-date">1/20（一）🇲🇾</div><div class="day-card-title">新山探索</div><span class="day-card-loc">📍 Johor Bahru</span></div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">全天</span></div><div class="tl-spine"><div class="tl-dot" style="background:#4A6A2A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">新山市區探索</p></div></div>
+    </div>
+  </div>
+
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#4A7A9A,#2A5A7A)"><span class="num">11</span><span class="day-label">DAY</span></div>
+      <div class="day-card-info"><div class="day-card-date">1/21（二）🇸🇬</div><div class="day-card-title">爆吃新加坡・濱海灣夜景</div><span class="day-card-loc">📍 Singapore</span></div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">早</span></div><div class="tl-spine"><div class="tl-dot" style="background:#2A5A7A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">過關去新加坡</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">12:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>牛車水爆吃</strong></p><ul class="tl-sub"><li>亞坤吐司・天天海南雞・老樹榴蓮・沙爹</li></ul></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">14:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#2A5A7A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">魚尾獅公園</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">15:30</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">Dopa 冰淇淋・松發肉骨茶</p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">17:30</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>⭐ 濱海灣花園・濱海夜景</strong></p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">20:00</span></div><div class="tl-spine"><div class="tl-dot" style="background:#2A5A7A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">逛 CK・九巷田雞</p></div></div>
+    </div>
+  </div>
+
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#4A7A9A,#2A5A7A)"><span class="num">12</span><span class="day-label">DAY</span></div>
+      <div class="day-card-info"><div class="day-card-date">1/22（三）🇸🇬</div><div class="day-card-title">環球影城・中峇魯市場</div><span class="day-card-loc">📍 Singapore</span></div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">全天</span></div><div class="tl-spine"><div class="tl-dot" style="background:#c4724a"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place"><strong>⭐ 環球影城</strong> <span class="badge badge-price">門票＋快通 $4,155</span></p></div></div>
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">晚</span></div><div class="tl-spine"><div class="tl-dot" style="background:#2A5A7A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">中峇魯市場晚餐</p></div></div>
+    </div>
+  </div>
+
+  <div class="day-card" onclick="toggleDay(this)">
+    <div class="day-card-header">
+      <div class="day-num-badge" style="background:linear-gradient(135deg,#4A7A9A,#2A5A7A)"><span class="num">13</span><span class="day-label">DAY</span></div>
+      <div class="day-card-info"><div class="day-card-date">1/23（四）🇸🇬</div><div class="day-card-title">回台灣</div><span class="day-card-loc">📍 Singapore → 台灣</span></div>
+      <div class="day-card-chevron">▼</div>
+    </div>
+    <div class="day-timeline">
+      <div class="tl-item"><div class="tl-time-col"><span class="tl-time">早</span></div><div class="tl-spine"><div class="tl-dot" style="background:#2A5A7A"></div><div class="tl-line"></div></div><div class="tl-body"><p class="tl-place">飛機回台灣 ✈️</p></div></div>
+    </div>
+  </div>
+
+</div>
+```
+
+  </div>
+  <div class="tab-panel" id="malaysia-budget">
+    <div class="info-card">
+      <div class="info-card-label">吉隆坡住宿</div>
+      <div class="info-card-value"><div class="cost-row"><span class="cost-label">Ceylons Suites（2晚）</span><span class="cost-val">$2,579</span></div></div>
+    </div>
+    <div class="info-card">
+      <div class="info-card-label">檳城住宿</div>
+      <div class="info-card-value"><div class="cost-row"><span class="cost-label">Ascott Gurney（2晚）</span><span class="cost-val">$7,196（回饋 $1,169）</span></div></div>
+    </div>
+    <div class="info-card">
+      <div class="info-card-label">新加坡住宿</div>
+      <div class="info-card-value">
+        <div class="cost-row"><span class="cost-label">SKS 新山（2晚）</span><span class="cost-val">$2,421（回饋 $265）</span></div>
+        <div class="cost-row"><span class="cost-label">ibis Joo Chiat（2晚）</span><span class="cost-val">$4,622（回饋 $658）</span></div>
+      </div>
+    </div>
+    <div class="info-card">
+      <div class="info-card-label">門票</div>
+      <div class="info-card-value"><div class="cost-row"><span class="cost-label">環球影城（門票＋快通）</span><span class="cost-val">$4,155</span></div></div>
+    </div>
+    <div class="cost-total"><span class="cost-total-label">住宿＋門票合計</span><span class="cost-total-val">≈ $20,000+</span></div>
+  </div>
+</div>
+</script>
+</body>
+</html> 
